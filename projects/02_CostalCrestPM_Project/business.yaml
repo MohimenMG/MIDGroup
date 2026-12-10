@@ -1,0 +1,18 @@
+registry_id: "2"
+website: "https://coastalcrestpm.com/"
+google_business_profile_url: "https://www.google.com/maps/place/Coastal+Crest+Property+Management/data=!4m2!3m1!1s0x0:0x607d8a302f992285"
+nap:
+  name: "Coastal Crest Property Management"
+  public_address: "12925 Riverside Dr, Sherman Oaks, CA 91423, United States"
+  public_address_status: listed_in_registry
+  primary_phone: "1 747-233-1663"
+  service_areas: []
+  service_area_status: not_listed_in_registry
+sitemap_url: null
+services: []
+projects: []
+team: []
+source:
+  registry_url: "https://docs.google.com/spreadsheets/d/1DXI2vtT_rBglQhvjbh2zdrOjoVZx-z51Mn6bdSp7AB4/edit?gid=664054520#gid=664054520"
+  row: 3
+  retrieved_on: "2026-12-08"

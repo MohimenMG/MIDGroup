@@ -1,0 +1,18 @@
+registry_id: "4"
+website: "https://hoffmanbrothersrealty.com/"
+google_business_profile_url: "https://www.google.com/maps/place/Hoffman+Brothers+Realty+(Apartment+Leasing+Agency)/data=!4m2!3m1!1s0x0:0xe61e1ebad650fa04"
+nap:
+  name: "Hoffman Brothers Realty (Apartment Leasing Agency)"
+  public_address: null
+  public_address_status: no_public_street_address_listed
+  primary_phone: "1 323-416-3316"
+  service_areas: ["Culver City, CA, USA","Los Angeles, CA, USA","Beverly Hills, CA, USA","West Hollywood, CA, USA","Encino, Los Angeles, CA, USA","Venice, Los Angeles, CA, USA","Mar Vista, Los Angeles, CA, USA","Canoga Park, Los Angeles, CA, USA","Panorama City, Los Angeles, CA, USA","Valley Village, Los Angeles, CA, USA","Downtown Los Angeles, Los Angeles, CA, USA"]
+  service_area_status: listed_in_registry
+sitemap_url: null
+services: []
+projects: []
+team: []
+source:
+  registry_url: "https://docs.google.com/spreadsheets/d/1DXI2vtT_rBglQhvjbh2zdrOjoVZx-z51Mn6bdSp7AB4/edit?gid=664054520#gid=664054520"
+  row: 5
+  retrieved_on: "2026-12-08"

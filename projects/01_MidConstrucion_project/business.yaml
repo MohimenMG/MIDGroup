@@ -1,0 +1,18 @@
+registry_id: "1"
+website: "https://midconstruction.com/"
+google_business_profile_url: "https://www.google.com/maps/place/MID+Construction+Group/data=!4m2!3m1!1s0x0:0xa844a09ebd95c451"
+nap:
+  name: "MID Construction Group"
+  public_address: null
+  public_address_status: no_public_street_address_listed
+  primary_phone: "1 323-200-9171"
+  service_areas: ["Los Angeles County, CA, USA"]
+  service_area_status: listed_in_registry
+sitemap_url: "https://midconstruction.com/sitemap_index.xml"
+services: []
+projects: []
+team: []
+source:
+  registry_url: "https://docs.google.com/spreadsheets/d/1DXI2vtT_rBglQhvjbh2zdrOjoVZx-z51Mn6bdSp7AB4/edit?gid=664054520#gid=664054520"
+  row: 2
+  retrieved_on: "2026-12-08"

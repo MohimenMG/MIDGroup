@@ -1,0 +1,18 @@
+registry_id: "5"
+website: "https://www.jdj-consulting.com/"
+google_business_profile_url: "https://www.google.com/maps/place/JDJ+Consulting+Group/data=!4m2!3m1!1s0x0:0xf7093e359034c196"
+nap:
+  name: "JDJ Consulting Group"
+  public_address: "12925 Riverside Dr Ste 302, Sherman Oaks, CA 91423, United States"
+  public_address_status: listed_in_registry
+  primary_phone: "1 818-793-5058"
+  service_areas: []
+  service_area_status: not_listed_in_registry
+sitemap_url: null
+services: []
+projects: []
+team: []
+source:
+  registry_url: "https://docs.google.com/spreadsheets/d/1DXI2vtT_rBglQhvjbh2zdrOjoVZx-z51Mn6bdSp7AB4/edit?gid=664054520#gid=664054520"
+  row: 6
+  retrieved_on: "2026-12-08"
