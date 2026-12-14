@@ -10,4 +10,4 @@ Summary of the owner-provided description, checked on December 8, 2026. [Google 
 
 See [business.yaml](business.yaml) for the website, public NAP, service area, and registry source.
 
-See the [keyword research workflow](../../skills/keyword-research/SKILL.md) for the page inventory and Semrush research steps.
+See the [Website Discoverability workflow](../../skills/website-discoverability/SKILL.md) for the URL inventory.

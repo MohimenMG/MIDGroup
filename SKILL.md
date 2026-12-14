@@ -7,6 +7,7 @@ description: Route single-business MIDGroup SEO work to the appropriate tool or 
 
 Start with the selected business's context and registry record. Use the Portfolio SEO Operations Tracker as the operational interface and the business's local data directory for raw evidence and audit runs.
 
+Record each SEO submission in `02_SEO Action Tracker` and put the direct link to its report in the appropriate URL column. In Google Drive, the tracker sits in [Submission Reports](https://drive.google.com/drive/folders/1oae3YKeNOvimz-aNFtrI2_RC17OTaKy6), and each report lives in its business's project folder there. Follow the link in the tracker to open the report, or use the project folder to locate it in Drive. Reusable report templates live in the [templates folder](https://drive.google.com/drive/folders/1Y4X2AIb11sFr4umAkQ33nPDV_GT_AJvl) alongside the project folders.
+
 - Use [environment-check](skills/environment-check/SKILL.md) to choose and verify tool access.
-- Use [technical-on-page-seo-audit](skills/technical-on-page-seo-audit/SKILL.md) for crawl collection, deterministic briefing generation, issue review, and developer handoff.
-- Use [keyword-research](skills/keyword-research/SKILL.md) for the page inventory, keyword intent review, and Semrush analysis. This workflow is in development.
+- Use [Website Discoverability](skills/website-discoverability/SKILL.md) for the shared website URL inventory.

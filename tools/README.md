@@ -1,6 +1,23 @@
 # MIDGroup tools
 
-- [Technical & On-Page SEO Audit](../skills/technical-on-page-seo-audit/SKILL.md) for Screaming Frog crawl analysis and Search Console comparison.
-- [Keyword research](../skills/keyword-research/SKILL.md) for page inventory, keyword intent, and research analysis. Work in progress.
+## Discoverability
 
-Check [one time use tools](one%20time%20use%20tools/README.md) before creating a standalone script. Start standalone drafts there. Keep work-in-progress workflow tools with their workflow. Promote standalone drafts to the relevant workflow once validated for recurring use.
+Run from the repository root with Python 3.12 or newer. The examples use `uv run --no-project --python 3.12`.
+
+```powershell
+uv run --no-project --python 3.12 tools/discoverability.py sitemap --project 01_MidConstrucion_project
+```
+
+The sitemap command prints its collection folder. Pass that folder and the status from its `collection.json` to the inventory command. The collector accepts repeatable `--seed` sitemap URLs. Preserve the printed folder if collection is partial.
+
+```powershell
+uv run --no-project --python 3.12 tools/discoverability.py inventory --project 01_MidConstrucion_project --spider path/to/internal.csv --spider-status complete --spider-evidence "Spider completed and the crawl cap was not reached" --sitemap-dir path/to/collection --sitemap-status complete --gsc-property sc-domain:midconstruction.com --gsc-status complete --indexed path/to/indexed.csv --unindexed "Not found=path/to/not-found.csv"
+```
+
+Repeat `--indexed` and `--unindexed CATEGORY=PATH` for additional exports. Use `--no-unindexed-examples` when the property explicitly has none. Use `--scope-host` to include approved hostname variants. Stay with the project's configured hostname by default. Use headered UTF-8 CSVs. Screaming Frog's URL column is `Address` and GSC's is `URL`.
+
+Each inventory run snapshots inputs and hashes, then publishes a run directory containing `url_inventory.csv`, `run_manifest.json`, `excluded_urls.csv`, `conflicts.json`, and `discovery_summary.md`. Multi-valued evidence fields hold JSON arrays. Conflicting Screaming Frog observations are recorded separately with ambiguous columns left blank. The original CSVs preserve the full source data. The project registry points to the latest completed run. Consumers should record the run ID and join by `url`. Use an explicitly selected partial run only when the user approves its use. Record that approval with `--partial-approval`.
+
+Exit codes are 0 for completed or approved partial output, 1 for a saved unapproved partial output, and 2 for invalid inputs or a failed command. A verified complete run requires all three sources. If a process stops during publication, verify that the publisher has exited before removing its stale `.publish.lock` directory. The next publish reconciles existing run manifests.
+
+`data/keyword-research/` is reserved for the upcoming workflow. `data/archive/` preserves prior run and export trees. The previous workflow code lives in `archive/skills/`. See [one-time tools](one%20time%20use%20tools/README.md) for standalone scripts.
