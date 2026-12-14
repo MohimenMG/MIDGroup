@@ -1,5 +1,7 @@
 # MIDGroup tools
 
+Run these commands from the repository root with Python 3.12 or newer. For a local run with Python already installed, use `uv --no-cache run --offline --no-project --python 3.12` if the standard invocation hits a cache permission error. The three active commands use the Python standard library and can also run directly with the installed Python executable.
+
 ## Core Pages
 
 Prepare a review CSV with `url,page_type,recommendation,reason,found_from`. Use the homepage as its own discovery source. Include the pages explored with the user, including candidates recommended for exclusion or further review.
@@ -17,8 +19,6 @@ uv run --no-project --python 3.12 tools/core_pages.py approve --project 01_MidCo
 The command maintains one `core_pages.csv` and a run manifest per review. The parent `data/core-pages/manifest.json` records proposals and approvals and points to the latest approved run. Proposals default to the latest completed Discoverability inventory. Use `--source-run-id` to pin the inventory for a test.
 
 ## Discoverability
-
-Run from the repository root with Python 3.12 or newer. The examples use `uv run --no-project --python 3.12`.
 
 ```powershell
 uv run --no-project --python 3.12 tools/discoverability.py sitemap --project 01_MidConstrucion_project
