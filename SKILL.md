@@ -11,3 +11,5 @@ Record each SEO submission in `02_SEO Action Tracker` and put the direct link to
 
 - Use [environment-check](skills/environment-check/SKILL.md) to choose and verify tool access.
 - Use [Website Discoverability](skills/website-discoverability/SKILL.md) for the shared website URL inventory.
+- Use [Core Pages](skills/core-pages/SKILL.md) to shortlist business-critical URLs from the saved Discoverability inventory and review them with the user.
+- Use [Discoverability Filter](skills/discoverability-filter/SKILL.md) to prepare a candidate page inventory for Keyword Research.

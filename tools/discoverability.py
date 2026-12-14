@@ -27,6 +27,7 @@ SF_FIELDS = {
 FIELDS = [
     "row_number", "url", "in_sf_spider", "in_sitemap", "in_gsc",
     "in_gsc_indexed_export", "in_gsc_unindexed_export", "google_indexed",
+    "google_last_crawl", "google_crawled",
     "gsc_indexing_conflict", "gsc_unindexed_categories", "sitemap_locations",
     "sitemap_last_modified", *SF_FIELDS.values(),
 ]
@@ -69,6 +70,33 @@ def metadata_value(project, field):
     return "" if value == "null" else value
 
 
+def approved_core_pages(project, run_id=None):
+    root = project / "data" / "core-pages"
+    index_path = root / "manifest.json"
+    if not index_path.exists():
+        if not any(root.glob("core_pages_*/run_manifest.json")) and run_id is None:
+            return None, {}
+        index = refresh_run_manifest(project, "core-pages")
+    else:
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+    selected = run_id if run_id is not None else index["latest_approved_run_id"]
+    if selected is None:
+        return None, {}
+    entry = next((row for row in index["runs"] if row["run_id"] == selected), None)
+    if not entry or entry["status"] != "APPROVED":
+        raise ValueError("Select an approved Core Pages run.")
+    path = root / Path(entry["directory"]).name / "run_manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if (manifest["project"] != project.name or manifest["run_id"] != selected
+            or manifest["status"] != "APPROVED"):
+        raise ValueError(f"Core Pages manifest disagrees with its registry: {path}")
+    inventory = path.with_name("core_pages.csv")
+    if hashlib.sha256(inventory.read_bytes()).hexdigest() != manifest["csv_sha256"]:
+        raise ValueError(f"Approved Core Pages CSV differs from its manifest: {inventory}")
+    pages = {url: row for url, row in read_csv(inventory, ("url",)) if row["decision"] == "core"}
+    return manifest["run_id"], pages
+
+
 def read_csv(path, names):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -93,6 +121,60 @@ def write_json(path, data):
     temp = path.with_name(path.name + ".tmp")
     temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     temp.replace(path)
+
+
+def refresh_run_manifest(project, skill):
+    root = project / "data" / skill
+    core = skill == "core-pages"
+    pattern = "core_pages_*" if core else "*_discoverability_filter_*"
+    latest_key = "latest_approved_run_id" if core else "latest_completed_run_id"
+    eligible = "APPROVED" if core else "COMPLETED"
+    runs = []
+    for path in sorted(root.glob(f"{pattern}/run_manifest.json")):
+        run = json.loads(path.read_text(encoding="utf-8"))
+        if run["project"] != project.name:
+            raise ValueError(f"Run manifest belongs to a different project: {path}")
+        row = {
+            "run_id": run.get("run_id", path.parent.name), "directory": path.parent.name,
+            "status": run.get("status", "COMPLETED"), "created_at": run["created_at"],
+        }
+        if row["run_id"] != row["directory"]:
+            raise ValueError(f"Run ID does not match its directory: {path}")
+        for key in ("approved_at", "candidate_count", "core_page_count",
+                    "source_run_id", "core_pages_run_id", "counts"):
+            if key in run:
+                row[key] = run[key]
+        runs.append(row)
+    latest = max(
+        (row for row in runs if row["status"] == eligible),
+        key=lambda row: (row.get("approved_at", row["created_at"]), row["run_id"]),
+        default=None,
+    )
+    index = {"schema_version": 1, latest_key: latest["run_id"] if latest else None, "runs": runs}
+    root.mkdir(parents=True, exist_ok=True)
+    write_json(root / "manifest.json", index)
+    return index
+
+
+def completed_inventory(project, run_id=None):
+    root = project / "data" / "discoverability"
+    index_path = root / "manifest.json"
+    if not index_path.is_file():
+        raise ValueError("No saved Discoverability inventory. Run Website Discoverability first.")
+    registry = json.loads(index_path.read_text(encoding="utf-8"))
+    selected = run_id if run_id is not None else registry["latest_completed_run_id"]
+    entry = next((row for row in registry["runs"] if row["run_id"] == selected), None)
+    if not entry or entry["status"] != "COMPLETED":
+        raise ValueError("Select a completed Discoverability run or run Website Discoverability first.")
+    source = root / Path(entry["directory"]).name
+    manifest = json.loads((source / "run_manifest.json").read_text(encoding="utf-8"))
+    if (manifest["run_id"] != selected or manifest["project"] != project.name
+            or manifest["status"] != "COMPLETED"):
+        raise ValueError("Discoverability manifest does not match the selected project and run.")
+    inventory = source / "url_inventory.csv"
+    if not inventory.is_file() or not inventory.stat().st_size or not manifest["url_rows"]:
+        raise ValueError("The Discoverability inventory is missing or empty. Run Website Discoverability first.")
+    return inventory, manifest
 
 
 def collect_sitemap(website, seeds, folder):
@@ -159,6 +241,7 @@ def collect_sitemap(website, seeds, folder):
 def reconcile(spider_path, sitemap_path, indexed_paths, unindexed_paths, hosts, complete):
     spider, sitemaps = defaultdict(set), defaultdict(set)
     indexed, unindexed = set(), defaultdict(set)
+    google_last_crawl = {}
     excluded = set()
 
     def scoped(path, columns, source):
@@ -168,6 +251,18 @@ def reconcile(spider_path, sitemap_path, indexed_paths, unindexed_paths, hosts, 
             else:
                 excluded.add((source, url))
 
+    def record_google_crawl(url, row):
+        value = row.get("Last crawled", "").strip()
+        try:
+            crawl = datetime.fromisoformat(value)
+        except ValueError:
+            return
+        if crawl.tzinfo is not None:
+            crawl = crawl.astimezone(timezone.utc)
+        normalized = crawl.date().isoformat() if len(value) == 10 else crawl.isoformat()
+        if normalized > google_last_crawl.get(url, ""):
+            google_last_crawl[url] = normalized
+
     if spider_path:
         for url, row in scoped(spider_path, ("Address", "URL", "url"), "spider"):
             spider[url].add(tuple(row.get(field, "") for field in SF_FIELDS))
@@ -175,10 +270,13 @@ def reconcile(spider_path, sitemap_path, indexed_paths, unindexed_paths, hosts, 
         for url, row in scoped(sitemap_path, ("url", "URL", "loc"), "sitemap"):
             sitemaps[url].add((row.get("sitemap_url", ""), row.get("lastmod", "")))
     for path in indexed_paths:
-        indexed.update(url for url, _ in scoped(path, ("URL", "url"), "gsc_indexed"))
+        for url, row in scoped(path, ("URL", "url"), "gsc_indexed"):
+            indexed.add(url)
+            record_google_crawl(url, row)
     for category, path in unindexed_paths:
-        for url, _ in scoped(path, ("URL", "url"), "gsc_unindexed"):
+        for url, row in scoped(path, ("URL", "url"), "gsc_unindexed"):
             unindexed[url].add(category)
+            record_google_crawl(url, row)
 
     def flag(observed, checked):
         return "true" if observed else "false" if checked else ""
@@ -204,6 +302,8 @@ def reconcile(spider_path, sitemap_path, indexed_paths, unindexed_paths, hosts, 
             "in_gsc_indexed_export": flag(is_indexed, complete["gsc"]),
             "in_gsc_unindexed_export": flag(is_unindexed, complete["gsc"]),
             "google_indexed": "" if conflict else flag(is_indexed, is_unindexed),
+            "google_last_crawl": google_last_crawl.get(url, ""),
+            "google_crawled": flag(url in google_last_crawl, False),
             "gsc_indexing_conflict": flag(conflict, is_indexed or is_unindexed),
             "gsc_unindexed_categories": values(unindexed.get(url, ())),
             "sitemap_locations": values(location for location, _ in sitemaps.get(url, ())),
@@ -282,6 +382,8 @@ def publish(args, project, website):
         rows, excluded, conflicts = reconcile(spider, sitemap, indexed, unindexed, hosts, complete)
         if not rows:
             raise ValueError("No in-scope URLs in the supplied evidence.")
+        core_run_id, core_pages = approved_core_pages(project)
+        discovered_urls = {row["url"] for row in rows}
         run_status = "COMPLETED" if all(complete.values()) else "PARTIAL"
         raw_hashes = {}
         for path in sorted(raw.rglob("*")):
@@ -295,7 +397,7 @@ def publish(args, project, website):
                   (dict(source=source, url=url) for source, url in excluded))
         write_json(stage / "conflicts.json", conflicts)
         write_json(stage / "run_manifest.json", {
-            "schema_version": 1, "run_id": run_id, "timestamp": timestamp.isoformat(),
+            "schema_version": 2, "run_id": run_id, "timestamp": timestamp.isoformat(),
             "project": project.name, "website": website, "scope_hosts": sorted(hosts),
             "status": run_status, "sources": status, "spider_evidence": args.spider_evidence,
             "gsc_property": args.gsc_property, "gsc_no_unindexed_examples": args.no_unindexed_examples,
@@ -304,6 +406,9 @@ def publish(args, project, website):
             },
             "raw_sha256": raw_hashes, "url_rows": len(rows), "excluded_source_urls": len(excluded),
             "urls_with_conflicts": len(conflicts), "partial_approval": args.partial_approval,
+            "core_pages_run_id": core_run_id,
+            "core_pages_discovered": len(core_pages.keys() & discovered_urls),
+            "core_pages_missing": sorted(core_pages.keys() - discovered_urls),
         })
         (stage / "discovery_summary.md").write_text(
             f"# Discoverability run {run_id}\n\n{run_status}. {len(rows)} unique in-scope URLs.\n\n"
