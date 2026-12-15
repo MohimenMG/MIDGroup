@@ -1,0 +1,120 @@
+{
+  "model_version": "1.2.0",
+  "page_priority_score": {
+    "weights": {
+      "business_value": 0.5,
+      "impressions": 0.2,
+      "ranking_opportunity": 0.2,
+      "clicks": 0.1
+    },
+    "business_value_bands": [
+      [
+        90,
+        100,
+        "critical"
+      ],
+      [
+        70,
+        89,
+        "high"
+      ],
+      [
+        50,
+        69,
+        "secondary"
+      ],
+      [
+        30,
+        49,
+        "supporting"
+      ],
+      [
+        0,
+        29,
+        "limited"
+      ]
+    ]
+  },
+  "keyword_target_score": {
+    "weights": {
+      "business_relevance": 0.3,
+      "search_intent_alignment": 0.25,
+      "search_demand": 0.15,
+      "ranking_feasibility": 0.15,
+      "gsc_ranking_opportunity": 0.1,
+      "content_alignment": 0.05
+    },
+    "eligibility_thresholds": {
+      "minimum_business_relevance": 70,
+      "minimum_search_intent_alignment": 60,
+      "require_geographic_compatibility": true,
+      "require_service_compatibility": true
+    },
+    "business_relevance_anchors": {
+      "100": "exact service and market",
+      "80": "highly relevant variant",
+      "60": "related category",
+      "40": "indirect",
+      "20": "weak",
+      "0": "unrelated"
+    },
+    "intent_anchors": {
+      "100": "direct acquisition",
+      "80": "commercial investigation",
+      "60": "mixed",
+      "30": "informational",
+      "10": "unrelated navigational",
+      "0": "incompatible"
+    },
+    "content_alignment_anchors": {
+      "100": "central topic supported by main content",
+      "75": "substantive coverage",
+      "50": "brief but meaningful coverage",
+      "25": "passing mention",
+      "0": "absent from reviewed content"
+    }
+  },
+  "normalization": {
+    "method": "100 * log1p(x) / log1p(max_observed)",
+    "zero_max_score": 0,
+    "page_cohort": "approved shortlist",
+    "keyword_cohort": "eligible candidates for same URL and market",
+    "ranking_feasibility": "100 - keyword_difficulty"
+  },
+  "missing_data_policy": {
+    "redistribute_available_weights": true,
+    "calculate_data_coverage": true,
+    "mandatory_page_factors": [
+      "business_value"
+    ],
+    "mandatory_keyword_factors": [
+      "business_relevance",
+      "search_intent_alignment"
+    ]
+  },
+  "research_limits": {
+    "gsc_queries_per_url": 10,
+    "content_keywords_per_url_min": 3,
+    "content_keywords_per_url_max": 10,
+    "research_seeds_per_url": 1,
+    "competitors_per_seed": 3,
+    "default_batch_size": 10
+  },
+  "position_opportunity": {
+    "upper_bounds": [
+      3,
+      10,
+      20,
+      30,
+      50
+    ],
+    "scores": [
+      30,
+      90,
+      100,
+      75,
+      50,
+      25
+    ]
+  }
+}
